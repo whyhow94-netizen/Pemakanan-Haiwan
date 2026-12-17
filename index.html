@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ekspedisi Dunia Haiwan</title>
+  <link rel="preconnect" href="https://gemini-static.likeky.com/gemini/fonts-googleapis" />
+  <link rel="preconnect" href="https://gemini-static.likeky.com/gemini/fonts-gstatic" crossorigin />
+  <link href="https://gemini-static.likeky.com/gemini/fonts-googleapis/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+  <style>
+    /* Palet warna hutan lembut & tidak silau */
+    :root {
+      --bg: #d7e0d2;
+      --card: #f2f4ee;
+      --card-border: #c5d1be;
+      --accent: #245d41;
+      --accent-soft: #3b7a57;
+      --accent-muted: #e1eadb;
+      --text: #1c3126;
+      --muted: #536b5d;
+      --warm: #c98a3b;
+      --danger: #a84e43;
+      --shadow: 0 10px 28px rgba(28, 49, 38, 0.08);
+    }
+
+    /* SEKAT SEMUA TEXT SELECTION, CALLOUT (COPY/SEARCH), & DRAG DI SELURUH PAPARAN */
+    html, body, *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-drag: none;
+    }
+
+    /* Benarkan pemilihan & penaipan teks HANYA pada kotak input/textarea */
+    input, textarea {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      -ms-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+
+    body, button, input { font-family: "Nunito", sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--warm);
+      outline-offset: 2px;
+    }
+
+    .app {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 24px;
+    }
+
+    /* Bar atas */
+    .topbar, .heading, .game-toolbar, .panel-heading, .progress-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar { margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: var(--accent); color: #f2f4ee;
+      display: grid; place-items: center; font-size: 22px;
+      box-shadow: 0 4px 0 #a9baa3;
+    }
+    .brand strong { font-size: 19px; line-height: 1.05; display: block; font-weight: 900; letter-spacing: -0.4px; }
+    .brand small { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 1.6px; text-transform: uppercase; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      padding: 8px 13px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--card-border);
+      font-size: 12px; font-weight: 800; color: var(--text);
+    }
+    .icon-btn {
+      height: 38px; width: 38px; border: 1px solid var(--card-border);
+      border-radius: 50%; background: var(--card); color: var(--accent);
+      display: grid; place-items: center; transition: transform .12s, background .15s;
+    }
+    .icon-btn:hover { background: var(--accent-muted); }
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    .heading { align-items: flex-end; margin: 6px 0 14px; }
+    .eyebrow {
+      color: #a86d28; text-transform: uppercase; letter-spacing: 1.8px;
+      font-size: 11px; font-weight: 900;
+    }
+    .heading h1 {
+      font-size: clamp(24px, 2.8vw, 36px); line-height: 1.08;
+      margin: 4px 0; letter-spacing: -1.1px; font-weight: 900;
+    }
+    .heading p { margin: 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .chapter {
+      background: #ebe0c4; color: #6e4f1d; border: 1px solid #d9cba8;
+      border-radius: 12px; padding: 8px 13px; font-weight: 900; font-size: 12px;
+      white-space: nowrap;
+    }
+
+    /* Susun atur utama */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .game-card {
+      min-width: 0;
+      background: var(--card);
+      border: 5px solid var(--card);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .viewport {
+      height: min(62vw, 600px);
+      min-height: 410px;
+      position: relative;
+      overflow: hidden;
+      background: #9ab5b0;
+      border-radius: 17px;
+    }
+    #scene {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .scene-shade {
+      pointer-events: none; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(28, 49, 38, 0.08), transparent 22%, transparent 74%, rgba(28, 49, 38, 0.2));
+    }
+
+    /* Minimap 2D */
+    .minimap-wrap {
+      position: absolute; top: 14px; right: 14px; z-index: 4;
+      background: rgba(242, 244, 238, 0.88);
+      border: 2px solid #c5d1be;
+      border-radius: 14px;
+      padding: 5px;
+      box-shadow: 0 6px 18px rgba(28, 49, 38, 0.16);
+      backdrop-filter: blur(4px);
+    }
+    #minimap {
+      display: block;
+      width: 112px;
+      height: 112px;
+      border-radius: 10px;
+      background: #6f9468;
+    }
+    .minimap-legend {
+      display: flex; justify-content: space-between;
+      font-size: 9px; font-weight: 800; color: var(--muted);
+      padding: 3px 2px 0;
+    }
+
+    .scene-top {
+      position: absolute; left: 14px; top: 14px; right: 140px;
+      display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; z-index: 3;
+    }
+    .hud-chip {
+      background: rgba(242, 244, 238, 0.9);
+      border: 1px solid #d2dccb;
+      padding: 7px 12px; border-radius: 11px;
+      font-size: 12px; font-weight: 800; color: var(--text);
+      display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 3px 10px rgba(28, 49, 38, 0.12);
+    }
+    .hud-chip svg { width: 15px; height: 15px; color: var(--warm); }
+
+    .scene-bottom {
+      position: absolute; left: 14px; right: 14px; bottom: 124px;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+      pointer-events: none; z-index: 3;
+    }
+    .hint {
+      background: rgba(28, 49, 38, 0.84); color: #eef2ea;
+      border-radius: 12px; padding: 8px 12px;
+      font-size: 12px; font-weight: 700; max-width: 460px;
+      box-shadow: 0 4px 12px rgba(28, 49, 38, 0.22);
+    }
+    .hint b { color: #f0d399; }
+
+    /* Label 3D terapung */
+    .tag-3d {
+      position: absolute; pointer-events: none; transform: translate(-50%, -100%);
+      white-space: nowrap; font-weight: 900; border-radius: 8px;
+      box-shadow: 0 3px 8px rgba(28, 49, 38, 0.22); z-index: 2;
+    }
+    .animal-label {
+      background: rgba(242, 244, 238, 0.92); color: var(--text);
+      border: 1px solid #c5d1be; padding: 3px 8px; font-size: 11px;
+    }
+    .animal-label.done { background: #d4e8ce; color: #1f5434; border-color: #9ec496; }
+    .food-label {
+      background: rgba(235, 224, 196, 0.92); color: #4d3917;
+      border: 1px solid #d4c49c; padding: 2px 7px; font-size: 10px;
+    }
+    .player-label {
+      background: var(--accent); color: #f2f4ee;
+      border: 2px solid #f2f4ee; padding: 3px 9px; font-size: 11px;
+      z-index: 3; max-width: 150px; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Kawalan sentuh & D-pad bersih tanpa simbol anak panah */
+    .touch-controls {
+      position: absolute; z-index: 5; left: 12px; right: 12px; bottom: 12px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+      pointer-events: none;
+    }
+    .touch-controls button { pointer-events: auto; }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 4px; flex: none;
+    }
+    .dpad button {
+      border: 1.5px solid #b0c4a8;
+      border-radius: 12px;
+      background: rgba(242, 244, 238, 0.88);
+      color: var(--accent);
+      font-size: 0;
+      touch-action: none;
+      box-shadow: 0 3px 0 #9db394;
+      transition: transform .1s, background .1s, box-shadow .1s;
+    }
+    .dpad button:active, .dpad button.pressed {
+      background: #bfd3b7;
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+    .dpad .up { grid-column: 2; }
+    .dpad .left { grid-column: 1; grid-row: 2; }
+    .dpad .down { grid-column: 2; grid-row: 2; }
+    .dpad .right { grid-column: 3; grid-row: 2; }
+
+    .action-group { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .action-btn {
+      min-height: 46px; padding: 8px 14px; border-radius: 12px;
+      border: 1px solid var(--accent); background: var(--accent); color: #f2f4ee;
+      font-size: 12px; font-weight: 900;
+      display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 12px rgba(28, 49, 38, 0.28);
+      touch-action: manipulation;
+      transition: transform .1s, filter .12s;
+    }
+    .action-btn:disabled {
+      background: rgba(226, 232, 222, 0.82); color: #728575;
+      border-color: #c5d1be; cursor: not-allowed; box-shadow: none;
+    }
+    .action-btn:not(:disabled):active, .action-btn.pressed {
+      transform: scale(0.95); filter: brightness(1.12);
+    }
+
+    /* Bar alat bawah viewport */
+    .game-toolbar { padding: 12px 10px 6px; flex-wrap: wrap; }
+    .tool-group { display: flex; gap: 7px; flex-wrap: wrap; }
+    .tool-btn {
+      border: 1px solid var(--card-border); background: #e8ede3; color: var(--text);
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tool-btn svg { width: 15px; height: 15px; }
+    .tool-btn.primary { background: var(--accent); color: #f2f4ee; border-color: var(--accent); }
+    .status-text { font-size: 12px; color: var(--muted); font-weight: 800; }
+
+    /* Panel sisi */
+    .sidebar { display: flex; flex-direction: column; gap: 13px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 18px; padding: 16px 17px; box-shadow: var(--shadow);
+    }
+    .panel-heading { margin-bottom: 10px; }
+    .panel h2 { font-size: 15px; margin: 0; font-weight: 900; letter-spacing: -0.2px; }
+    .panel-icon {
+      width: 28px; height: 28px; background: var(--accent-muted);
+      color: var(--accent); border-radius: 8px; display: grid; place-items: center;
+    }
+    .panel-icon svg { width: 15px; height: 15px; }
+
+    .score-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .score { font-size: 28px; font-weight: 900; color: var(--accent); line-height: 1.1; }
+    .timer-badge {
+      background: var(--accent-muted); color: var(--accent);
+      padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-line {
+      height: 8px; border-radius: 999px; background: #dce4d6;
+      overflow: hidden; margin: 10px 0 8px;
+    }
+    .progress-fill {
+      height: 100%; width: 0%; background: var(--warm);
+      border-radius: 999px; transition: width .3s ease;
+    }
+    .progress-caption { color: var(--muted); font-size: 11px; font-weight: 800; }
+    .progress-caption strong { color: var(--text); }
+
+    .category {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid #dfe6d9;
+    }
+    .category:last-child { border-bottom: 0; padding-bottom: 0; }
+    .cat-icon {
+      height: 34px; width: 34px; display: grid; place-items: center;
+      border-radius: 10px; font-size: 17px; flex: none;
+    }
+    .herb { background: #dcead4; }
+    .carn { background: #ede0d1; }
+    .omni { background: #e3dceb; }
+    .cat-info { flex: 1; }
+    .cat-info strong { font-size: 12px; font-weight: 900; display: block; }
+    .cat-info small { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .count {
+      font-size: 12px; font-weight: 900; color: var(--accent);
+      background: var(--accent-muted); border-radius: 8px; padding: 4px 8px;
+    }
+
+    .best-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;
+    }
+    .best-box {
+      background: #e8ede3; border-radius: 10px; padding: 8px 10px; text-align: center;
+    }
+    .best-box small { display: block; font-size: 10px; color: var(--muted); font-weight: 800; }
+    .best-box strong { font-size: 15px; color: var(--accent); font-weight: 900; }
+
+    /* Buku lapangan */
+    .fact-card {
+      background: var(--accent); color: #f2f4ee;
+      border-radius: 18px; padding: 17px; min-height: 145px;
+      box-shadow: var(--shadow);
+    }
+    .fact-card .eyebrow { color: #d6e3b5; }
+    .fact-card h2 { font-size: 18px; margin: 6px 0 6px; font-weight: 900; }
+    .fact-card p { font-size: 12px; line-height: 1.5; margin: 0; color: #dde6d8; font-weight: 700; }
+    .fact-tag {
+      display: inline-block; background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px; padding: 4px 10px; margin-top: 10px;
+      font-size: 10px; font-weight: 800;
+    }
+
+    .footer { margin-top: 14px; text-align: center; color: var(--muted); font-weight: 700; font-size: 11px; }
+
+    /* Modal */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(22, 38, 30, 0.72);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; z-index: 30; backdrop-filter: blur(3px);
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 2px solid var(--card-border);
+      border-radius: 22px; padding: 24px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.3);
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 22px; font-weight: 900; color: var(--text); }
+    .modal p, .modal li, .modal label { font-size: 13.5px; line-height: 1.55; color: var(--muted); font-weight: 600; }
+    .modal ul { padding-left: 18px; margin: 8px 0 14px; }
+    .modal input[type="text"] {
+      width: 100%; padding: 11px 13px; border: 2px solid var(--card-border);
+      border-radius: 11px; margin: 6px 0 14px; font-size: 15px; font-weight: 700;
+      background: #fff; color: var(--text);
+    }
+
+    .diff-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 18px; }
+    .diff-btn {
+      border: 2px solid var(--card-border); background: #e8ede3; color: var(--text);
+      border-radius: 12px; padding: 10px; text-align: left; transition: all .15s;
+    }
+    .diff-btn strong { display: block; font-size: 13px; font-weight: 900; }
+    .diff-btn small { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .diff-btn.active {
+      border-color: var(--accent); background: #dcead4; color: var(--accent);
+    }
+
+    .modal-btn {
+      background: var(--accent); color: #f2f4ee; border: 0;
+      border-radius: 11px; padding: 11px 20px; font-size: 14px; font-weight: 900;
+      width: 100%; transition: filter .15s;
+    }
+    .modal-btn:hover { filter: brightness(1.08); }
+    .modal-btn.secondary { background: #dce4d6; color: var(--text); margin-top: 8px; }
+
+    .choices { display: grid; gap: 9px; margin: 14px 0; }
+    .choices button {
+      text-align: left; background: #e5ece0; color: var(--accent);
+      border: 2px solid transparent; border-radius: 11px; padding: 11px 14px;
+      font-size: 14px; font-weight: 800; transition: background .12s, border-color .12s;
+    }
+    .choices button:hover { background: #d4e3cb; border-color: var(--accent); }
+    .feedback { min-height: 22px; font-size: 13px; font-weight: 900; color: var(--danger); margin: 4px 0 12px; }
+
+    .victory-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 16px;
+    }
+    .v-stat {
+      background: #e5ece0; border-radius: 12px; padding: 10px 6px; text-align: center;
+    }
+    .v-stat small { display: block; font-size: 10px; color: var(--muted); font-weight: 800; }
+    .v-stat strong { font-size: 17px; color: var(--accent); font-weight: 900; }
+
+    /* Responsif */
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .fact-card { grid-column: span 2; }
+      .viewport { height: 56vw; }
+    }
+    @media (max-width: 600px) {
+      .app { padding: 10px; }
+      .pill, .chapter { display: none; }
+      .viewport { height: min(64vh, 490px); min-height: 320px; }
+      .sidebar { grid-template-columns: 1fr; }
+      .fact-card { grid-column: auto; }
+      .minimap-wrap { top: 8px; right: 8px; padding: 3px; }
+      #minimap { width: 82px; height: 82px; }
+      .minimap-legend { display: none; }
+      .scene-top { left: 8px; top: 8px; right: 98px; }
+      .hud-chip { font-size: 10px; padding: 5px 8px; }
+      .scene-bottom { bottom: 118px; left: 8px; right: 8px; }
+      .hint { font-size: 10.5px; padding: 6px 9px; max-width: 100%; }
+      .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 42px); }
+      .action-group { flex-direction: column; gap: 6px; }
+      .action-btn { min-height: 42px; padding: 6px 10px; font-size: 11px; }
+      .animal-label { font-size: 9.5px; padding: 2px 6px; }
+      .food-label { font-size: 9px; padding: 2px 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌿</div>
+        <div>
+          <strong>Ekspedisi Haiwan</strong>
+          <small>Makmal Alam Semula Jadi</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="mode-pill">🧭 Mod Mudah</span>
+        <button type="button" id="sound-btn" class="icon-btn" aria-label="Tukar bunyi" title="Bunyi hidup/bisu">
+          <i data-lucide="volume-2"></i>
+        </button>
+        <button type="button" id="help-top" class="icon-btn" aria-label="Buka panduan" title="Panduan">
+          <i data-lucide="help-circle"></i>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="heading">
+        <div>
+          <span class="eyebrow">Pengembaraan Sains Interaktif 3D</span>
+          <h1>Teroka. Kutip. Pelajari.</h1>
+          <p>Jelajah lembah hutan, kutip makanan realistik dan kenali kategori diet 9 haiwan.</p>
+        </div>
+        <span class="chapter">✦ Misi: 9 Haiwan • 9 Markah</span>
+      </div>
+
+      <div class="layout">
+        <section class="game-card" aria-label="Dunia permainan 3D">
+          <div id="viewport" class="viewport">
+            <canvas id="scene" aria-label="Peta tiga dimensi dengan pemain, haiwan dan makanan"></canvas>
+            <div class="scene-shade"></div>
+            <div id="labels-layer"></div>
+
+            <div class="scene-top">
+              <div class="hud-chip"><i data-lucide="map-pin"></i> Lembah Rimba Redup</div>
+              <div class="hud-chip" id="player-chip">🎒 <span id="hud-name">Penjelajah</span></div>
+            </div>
+
+            <div class="minimap-wrap" aria-label="Peta mini">
+              <canvas id="minimap" width="112" height="112"></canvas>
+              <div class="minimap-legend">
+                <span>🟢H</span><span>🔴K</span><span>🟣O</span><span>🟡M</span>
+              </div>
+            </div>
+
+            <div class="scene-bottom">
+              <div id="hint" class="hint">💡 <b>Petua:</b> Dekati makanan dan tekan Kutip (E). Bawa kepada haiwan yang sesuai!</div>
+            </div>
+
+            <div class="touch-controls">
+              <!-- Butang D-pad bersih tanpa simbol anak panah -->
+              <div class="dpad" aria-label="Kawalan pergerakan">
+                <button type="button" class="up" data-dir="w" aria-label="Atas"></button>
+                <button type="button" class="left" data-dir="a" aria-label="Kiri"></button>
+                <button type="button" class="down" data-dir="s" aria-label="Bawah"></button>
+                <button type="button" class="right" data-dir="d" aria-label="Kanan"></button>
+              </div>
+              <div class="action-group">
+                <button type="button" id="pickup-btn" class="action-btn" disabled>🧺 Kutip Makanan (E)</button>
+                <button type="button" id="feed-btn" class="action-btn" disabled>🍽️ Beri Makanan (F)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-toolbar">
+            <div class="tool-group">
+              <button type="button" id="pause-btn" class="tool-btn primary"><i data-lucide="pause"></i><span>Jeda</span></button>
+              <button type="button" id="reset-btn" class="tool-btn"><i data-lucide="rotate-ccw"></i> Mula semula</button>
+              <button type="button" id="help-btn" class="tool-btn"><i data-lucide="keyboard"></i> Cara bermain</button>
+            </div>
+            <div id="game-status" class="status-text" role="status">Cari makanan di seluruh lembah.</div>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Markah Penjelajah</h2>
+              <span class="panel-icon"><i data-lucide="star"></i></span>
+            </div>
+            <div class="score-row">
+              <div id="score" class="score">0 / 9</div>
+              <span id="timer" class="timer-badge">00:00</span>
+            </div>
+            <div class="progress-line"><div id="progress-fill" class="progress-fill"></div></div>
+            <div class="progress-caption">
+              <span>Makanan dibawa</span>
+              <strong id="inventory">Tiada</strong>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Kategori Haiwan</h2>
+              <span class="panel-icon"><i data-lucide="leaf"></i></span>
+            </div>
+            <div class="category">
+              <span class="cat-icon herb">🌱</span>
+              <div class="cat-info"><strong>Herbivor</strong><small>Rusa • Zirafah • Arnab</small></div>
+              <span id="herb-count" class="count">0/3</span>
+            </div>
+            <div class="category">
+              <span class="cat-icon carn">🍖</span>
+              <div class="cat-info"><strong>Karnivor</strong><small>Singa • Serigala • Harimau</small></div>
+              <span id="carn-count" class="count">0/3</span>
+            </div>
+            <div class="category">
+              <span class="cat-icon omni">🍓</span>
+              <div class="cat-info"><strong>Omnivor</strong><small>Beruang • Rubah • Ayam</small></div>
+              <span id="omni-count" class="count">0/3</span>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Rekod Terbaik</h2>
+              <span class="panel-icon"><i data-lucide="trophy"></i></span>
+            </div>
+            <div class="best-grid">
+              <div class="best-box">
+                <small>Skor Tertinggi</small>
+                <strong id="best-score">0 / 9</strong>
+              </div>
+              <div class="best-box">
+                <small>Masa Terpantas</small>
+                <strong id="best-time">--:--</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="fact-card" aria-live="polite">
+            <span class="eyebrow">📖 Buku Lapangan</span>
+            <h2 id="fact-title">Fakta alam menanti!</h2>
+            <p id="fact-text">Dekati mana-mana haiwan untuk membaca fakta pemakanannya. Omnivor memerlukan kedua-dua tumbuhan dan daging.</p>
+            <span id="fact-tag" class="fact-tag">Teroka lembah →</span>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer">Belajar sambil meneroka • Versi Standalone 3D • PC & Telefon Pintar</footer>
+  </div>
+
+  <!-- Modal Mula -->
+  <div id="start-modal" class="overlay open" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="modal">
+      <h2 id="start-title">🌿 Selamat datang, penjelajah!</h2>
+      <p>Kutip makanan yang betul dan beri makan kepada <strong>9 haiwan</strong> di Lembah Rimba. Haiwan <strong>Omnivor</strong> memerlukan tumbuhan <em>dan</em> daging sebelum menjawab kuiz.</p>
+
+      <label for="player-name">Nama pemain</label>
+      <input id="player-name" type="text" maxlength="24" placeholder="Contoh: Faizul" autocomplete="off" />
+
+      <label>Pilih tahap kesukaran</label>
+      <div class="diff-group">
+        <button type="button" class="diff-btn active" data-diff="mudah">
+          <strong>🌱 Mudah</strong>
+          <small>Label haiwan & petunjuk jenis makanan dipaparkan.</small>
+        </button>
+        <button type="button" class="diff-btn" data-diff="cabaran">
+          <strong>🔥 Cabaran</strong>
+          <small>Tiada petunjuk diet pada fakta; uji ingatan sendiri!</small>
+        </button>
+      </div>
+
+      <button type="button" id="start-btn" class="modal-btn">Mula Menjelajah</button>
+    </div>
+  </div>
+
+  <!-- Modal Cara Bermain -->
+  <div id="help-modal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal">
+      <h2 id="help-title">🧭 Cara Bermain</h2>
+      <ul>
+        <li><strong>PC / Komputer riba:</strong> Kekunci <code>W A S D</code> atau anak panah untuk bergerak, <code>E</code> untuk kutip makanan, <code>F</code> untuk beri makan.</li>
+        <li><strong>Telefon / Tablet:</strong> Tahan butang arah D-pad untuk bergerak dan ketik butang Kutip Makanan / Beri Makanan apabila berhampiran.</li>
+        <li><strong>Peraturan Diet:</strong> Herbivor makan tumbuhan (Rumput, Daun, Lobak, Biji, Akar). Karnivor makan Daging. Omnivor perlu makan <strong>tumbuhan dan daging</strong> sebelum soalan kuiz muncul.</li>
+      </ul>
+      <button type="button" id="close-help" class="modal-btn">Faham, jom teroka!</button>
+    </div>
+  </div>
+
+  <!-- Modal Kuiz -->
+  <div id="quiz-modal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+    <div class="modal">
+      <h2 id="quiz-title">Apakah jenis pemakanan haiwan ini?</h2>
+      <p id="quiz-description"></p>
+      <div id="quiz-choices" class="choices"></div>
+      <p id="quiz-feedback" class="feedback" role="status"></p>
+      <button type="button" id="close-quiz" class="modal-btn secondary">Kembali ke peta</button>
+    </div>
+  </div>
+
+  <!-- Modal Tamat Misi (Victory) -->
+  <div id="victory-modal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal">
+      <h2 id="victory-title">🏆 Misi Selesai!</h2>
+      <p id="victory-subtitle">Tahniah! Semua 9 haiwan telah diberi makan dengan betul.</p>
+      <div class="victory-stats">
+        <div class="v-stat"><small>Skor</small><strong id="v-score">9 / 9</strong></div>
+        <div class="v-stat"><small>Masa</small><strong id="v-time">00:00</strong></div>
+        <div class="v-stat"><small>Ketepatan</small><strong id="v-acc">100%</strong></div>
+      </div>
+      <p style="text-align:center;margin:0 0 14px;">Pangkat Penjelajah: <strong id="v-rank" style="color:var(--accent);">Pakar Rimba</strong></p>
+      <button type="button" id="play-again-btn" class="modal-btn">Main Semula</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // --- 0. SEKATAN GLOBAL TEXT SELECTION & LONG-PRESS POPUP ---
+      const isEditable = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+
+      document.addEventListener('contextmenu', (e) => {
+        if (!isEditable(e.target)) e.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('selectstart', (e) => {
+        if (!isEditable(e.target)) e.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('touchend', (e) => {
+        if (!isEditable(e.target)) {
+          const sel = window.getSelection && window.getSelection();
+          if (sel && sel.rangeCount > 0) {
+            try { sel.removeAllRanges(); } catch {}
+          }
+        }
+      }, { passive: true });
+
+      // --- 1. SISTEM BUNYI (WEB AUDIO API) ---
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function playTone(freq, duration = 0.12, type = 'sine', vol = 0.08, delay = 0) {
+        if (!soundEnabled) return;
+        try {
+          ensureAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch {}
+      }
+
+      const SFX = {
+        pickup: () => { playTone(520, 0.09, 'triangle', 0.09); playTone(740, 0.12, 'triangle', 0.08, 0.07); },
+        feed: () => { playTone(440, 0.1, 'sine', 0.08); playTone(600, 0.14, 'sine', 0.08, 0.08); },
+        correct: () => {
+          playTone(523.25, 0.12, 'triangle', 0.09, 0);
+          playTone(659.25, 0.12, 'triangle', 0.09, 0.09);
+          playTone(783.99, 0.22, 'triangle', 0.09, 0.18);
+        },
+        wrong: () => { playTone(220, 0.16, 'sawtooth', 0.05, 0); playTone(185, 0.2, 'sawtooth', 0.05, 0.1); },
+        win: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 0.24, 'triangle', 0.1, i * 0.11));
+        }
+      };
+
+      // --- 2. SIMPANAN LOCALSTORAGE ---
+      const STORAGE_KEY = 'ekspedisi_haiwan_rekod_v1';
+      function loadRecords() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { bestScore: 0, bestTime: null };
+        } catch {
+          return { bestScore: 0, bestTime: null };
+        }
+      }
+      function saveRecords(rec) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rec)); } catch {}
+      }
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+      let records = loadRecords();
+      function renderBestRecords() {
+        document.getElementById('best-score').textContent = `${records.bestScore} / 9`;
+        document.getElementById('best-time').textContent = records.bestTime !== null ? formatTime(records.bestTime) : '--:--';
+      }
+      renderBestRecords();
+
+      // --- 3. SETUP THREE.JS DENGAN PALET HUTAN LEMBUT & TIDAK SILAU ---
+      const viewport = document.getElementById('viewport');
+      const canvas = document.getElementById('scene');
+      const labelsLayer = document.getElementById('labels-layer');
+      const minimapCanvas = document.getElementById('minimap');
+      const mmCtx = minimapCanvas.getContext('2d');
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x9ab5b0);
+      scene.fog = new THREE.Fog(0x9ab5b0, 44, 102);
+
+      const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 180);
+      camera.position.set(0, 26, 29);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      scene.add(new THREE.HemisphereLight(0xdce6df, 0x5c7555, 1.55));
+      const sun = new THREE.DirectionalLight(0xf0e2c8, 1.75);
+      sun.position.set(-16, 28, 14);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.camera.left = -42;
+      sun.shadow.camera.right = 42;
+      sun.shadow.camera.top = 42;
+      sun.shadow.camera.bottom = -42;
+      scene.add(sun);
+
+      const mat = (color, roughness = 0.88) => new THREE.MeshStandardMaterial({ color, roughness });
+      const M = {
+        grass: mat(0x6f9468),
+        grass2: mat(0x7ca072),
+        dirt: mat(0x9e8867),
+        leaf: mat(0x3a6f4c),
+        leaf2: mat(0x4d8259),
+        trunk: mat(0x6e533b),
+        rock: mat(0x828c80),
+        water: new THREE.MeshStandardMaterial({ color: 0x5d9699, transparent: true, opacity: 0.84, roughness: 0.35 }),
+        black: mat(0x232926),
+        white: mat(0xe6e2d5)
+      };
+
+      function mesh(geo, material, parent, x = 0, y = 0, z = 0) {
+        const o = new THREE.Mesh(geo, material);
+        o.position.set(x, y, z);
+        o.castShadow = true;
+        o.receiveShadow = true;
+        parent.add(o);
+        return o;
+      }
+      function ball(p, m, x, y, z, sx, sy, sz) {
+        const o = mesh(new THREE.SphereGeometry(1, 12, 9), m, p, x, y, z);
+        o.scale.set(sx, sy, sz);
+        return o;
+      }
+
+      // Tanah & Tasik
+      const WORLD_LIMIT = 46;
+      const ground = mesh(new THREE.PlaneGeometry(110, 110), M.grass, scene);
+      ground.rotation.x = -Math.PI / 2;
+
+      const lake = mesh(new THREE.CircleGeometry(6.8, 36), M.water, scene, 17, 0.04, -14);
+      lake.rotation.x = -Math.PI / 2;
+      lake.scale.set(1.3, 0.82, 1);
+      const inLake = (x, z) => Math.hypot((x - 17) / 1.3, (z + 14) / 0.82) < 7.6;
+
+      let seed = 108;
+      const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+      for (let i = 0; i < 180; i++) {
+        const x = (rnd() - 0.5) * 96, z = (rnd() - 0.5) * 96;
+        if (inLake(x, z)) continue;
+        const p = mesh(new THREE.CircleGeometry(0.4 + rnd() * 1.1, 8), i % 2 ? M.grass2 : M.grass, scene, x, 0.012, z);
+        p.rotation.x = -Math.PI / 2;
+      }
+      for (let i = 0; i < 72; i++) {
+        const x = (rnd() - 0.5) * 96, z = (rnd() - 0.5) * 96;
+        if (inLake(x, z) || Math.hypot(x, z) < 7) continue;
+        const g = new THREE.Group();
+        g.position.set(x, 0, z);
+        scene.add(g);
+        const h = 1.6 + rnd() * 1.9;
+        mesh(new THREE.CylinderGeometry(0.16, 0.25, h, 7), M.trunk, g, 0, h / 2, 0);
+        ball(g, i % 3 ? M.leaf : M.leaf2, 0, h + 0.35, 0, 1.0 + rnd() * 0.45, 0.95 + rnd() * 0.4, 1.0 + rnd() * 0.45);
+      }
+      for (let i = 0; i < 55; i++) {
+        const x = (rnd() - 0.5) * 94, z = (rnd() - 0.5) * 94;
+        if (inLake(x, z)) continue;
+        ball(scene, M.rock, x, 0.18, z, 0.28 + rnd() * 0.45, 0.18 + rnd() * 0.28, 0.3 + rnd() * 0.38);
+      }
+
+      // --- 4. 9 HAIWAN 3D SEIMBANG (3 HERBIVOR, 3 KARNIVOR, 3 OMNIVOR) ---
+      const ANIMAL_CONFIGS = [
+        { name: 'Rusa', type: 'herb', food: 'Rumput', fact: 'Rusa meragut rumput, daun dan pucuk muda di padang.', color: 0xa67850, kind: 'deer', x: -24, z: -15 },
+        { name: 'Zirafah', type: 'herb', food: 'Daun', fact: 'Zirafah menggunakan leher panjangnya untuk mencapai daun pokok.', color: 0xc99f5b, kind: 'giraffe', x: 24, z: 22 },
+        { name: 'Arnab', type: 'herb', food: 'Lobak', fact: 'Arnab gemar makan tumbuhan hijau, rumput dan lobak.', color: 0xc4b197, kind: 'rabbit', x: -12, z: 23 },
+        { name: 'Singa', type: 'carn', food: 'Daging', fact: 'Singa ialah pemangsa puncak yang memakan daging.', color: 0xc2954e, kind: 'lion', x: 29, z: -26 },
+        { name: 'Serigala', type: 'carn', food: 'Daging', fact: 'Serigala memburu secara berkumpulan untuk mendapatkan daging.', color: 0x7b8585, kind: 'wolf', x: -32, z: 18 },
+        { name: 'Harimau', type: 'carn', food: 'Daging', fact: 'Harimau ialah kucing besar karnivor yang tangkas memburu.', color: 0xc97b38, kind: 'tiger', x: 31, z: 4 },
+        { name: 'Beruang', type: 'omni', food: 'Beri', fact: 'Beruang makan buah beri, akar, madu, ikan dan daging.', color: 0x6f533e, kind: 'bear', x: -29, z: -27 },
+        { name: 'Rubah', type: 'omni', food: 'Beri', fact: 'Rubah makan buah beri, serangga dan haiwan kecil.', color: 0xb86b3e, kind: 'fox', x: 2, z: -30 },
+        { name: 'Ayam', type: 'omni', food: 'Biji', fact: 'Ayam mematuk biji-bijian, tumbuhan kecil serta ulat/serangga.', color: 0xe3d5bc, kind: 'chicken', x: -2, z: 32 }
+      ];
+      const TYPE_NAMES = { herb: 'Herbivor', carn: 'Karnivor', omni: 'Omnivor' };
+      const animals = [];
+
+      function makeAnimal(c, i) {
+        const g = new THREE.Group();
+        g.position.set(c.x, 0, c.z);
+        scene.add(g);
+
+        const body = mat(c.color);
+        const dark = mat(c.kind === 'fox' ? 0xe6e0d4 : 0x574032);
+        const legs = [];
+        const bird = c.kind === 'chicken';
+        g.scale.setScalar(c.kind === 'giraffe' ? 1.25 : c.kind === 'rabbit' ? 0.78 : bird ? 0.85 : c.kind === 'bear' ? 1.28 : 1.05);
+
+        ball(g, body, 0, 0.83, 0, bird ? 0.56 : 0.7, bird ? 0.52 : 0.45, bird ? 0.37 : 0.38);
+
+        if (bird) {
+          for (const s of [-1, 1]) {
+            const pivot = new THREE.Group();
+            pivot.position.set(-0.12, 0.53, s * 0.21);
+            g.add(pivot);
+            mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.48, 7), mat(0xc79448), pivot, 0, -0.22, 0);
+            legs.push({ pivot, s, f: 1 });
+          }
+          ball(g, body, 0.42, 1.42, 0, 0.25, 0.32, 0.25);
+          ball(g, mat(0xc25444), 0.43, 1.75, 0, 0.16, 0.14, 0.12);
+          ball(g, mat(0xd4953d), 0.72, 1.38, 0, 0.21, 0.08, 0.13);
+          for (const s of [-1, 1]) ball(g, M.black, 0.59, 1.5, s * 0.18, 0.04, 0.045, 0.035);
+        } else {
+          const legLen = c.kind === 'giraffe' ? 1.05 : c.kind === 'rabbit' ? 0.48 : 0.68;
+          for (const s of [-1, 1]) {
+            for (const f of [-1, 1]) {
+              const pivot = new THREE.Group();
+              pivot.position.set(f * 0.43, 0.68, s * 0.26);
+              g.add(pivot);
+              mesh(new THREE.CylinderGeometry(0.08, 0.105, legLen, 8), body, pivot, 0, -legLen * 0.42, 0);
+              legs.push({ pivot, s, f });
+            }
+          }
+          const neck = c.kind === 'giraffe' ? 1.5 : c.kind === 'deer' ? 0.55 : 0.18;
+          ball(g, body, 0.46, 1.03 + neck * 0.35, 0, 0.24, 0.36 + neck * 0.55, 0.24);
+          const hy = 1.18 + neck;
+          ball(g, body, 0.54, hy, 0, 0.32, 0.27, 0.28);
+          ball(g, body, 0.81, hy - 0.09, 0, 0.23, 0.13, 0.19);
+          for (const s of [-1, 1]) {
+            const earY = c.kind === 'rabbit' ? 0.46 : c.kind === 'fox' || c.kind === 'wolf' ? 0.27 : 0.2;
+            ball(g, body, 0.39, hy + 0.24 + earY * 0.35, s * 0.22, 0.12, earY, 0.1);
+            ball(g, M.black, 0.8, hy + 0.08, s * 0.22, 0.045, 0.05, 0.035);
+          }
+          if (c.kind === 'lion') ball(g, mat(0x7d512c), 0.48, hy - 0.06, 0, 0.47, 0.42, 0.41);
+          if (c.kind === 'tiger') {
+            const stripe = mat(0x2b241d);
+            for (let j = -1; j <= 1; j++) {
+              mesh(new THREE.BoxGeometry(0.12, 0.52, 0.78), stripe, g, j * 0.26, 0.9, 0);
+            }
+          }
+          if (c.kind === 'deer') {
+            for (const s of [-1, 1]) {
+              const antler = mesh(new THREE.CylinderGeometry(0.025, 0.045, 0.55, 6), dark, g, 0.57, hy + 0.53, s * 0.15);
+              antler.rotation.z = s * 0.2;
+            }
+          }
+          if (c.kind === 'rabbit') ball(g, M.white, -0.66, 0.9, 0, 0.19, 0.19, 0.19);
+          if (c.kind === 'giraffe') {
+            const spot = mat(0x8c5930);
+            for (let j = 0; j < 12; j++) {
+              ball(g, spot, (rnd() - 0.5) * 0.9, 0.7 + rnd() * 0.55, (rnd() - 0.5) * 0.65, 0.11, 0.08, 0.08);
+            }
+          }
+          ball(g, dark, -0.78, 0.92, 0, c.kind === 'fox' ? 0.44 : 0.24, 0.13, 0.13);
+        }
+
+        const el = document.createElement('div');
+        el.className = 'tag-3d animal-label';
+        el.textContent = c.name;
+        labelsLayer.appendChild(el);
+
+        animals.push({
+          c, g, el, legs,
+          home: new THREE.Vector2(c.x, c.z),
+          phase: i * 1.9,
+          speed: 0.22 + rnd() * 0.18,
+          done: false,
+          fedGroups: new Set()
+        });
+      }
+      ANIMAL_CONFIGS.forEach(makeAnimal);
+
+      // --- 5. MODEL MAKANAN 3D REALISTIK (MULTI-PART THREE.JS GROUPS) ---
+      const FOOD_KINDS = {
+        Rumput: { emoji: '🌱', group: 'plant' },
+        Daun:   { emoji: '🍃', group: 'plant' },
+        Lobak:  { emoji: '🥕', group: 'plant' },
+        Daging: { emoji: '🍖', group: 'meat'  },
+        Beri:   { emoji: '🍓', group: 'plant' },
+        Akar:   { emoji: '🫚', group: 'plant' },
+        Biji:   { emoji: '🌾', group: 'plant' }
+      };
+
+      const FOOD_SPAWNS = [
+        ['Rumput', -6, 6], ['Daun', 6, 5], ['Lobak', -7, -6], ['Daging', 7, -7],
+        ['Beri', 2, 10], ['Akar', -11, 2], ['Biji', 11, 9],
+        ['Rumput', -20, -10], ['Daun', 19, 17], ['Lobak', -10, 18],
+        ['Daging', 23, -20], ['Daging', -26, 13], ['Daging', 24, 3],
+        ['Beri', -23, -22], ['Daging', 0, -24], ['Biji', -4, 26],
+        ['Akar', 15, -4], ['Beri', 14, 24], ['Daging', -16, -2]
+      ];
+
+      const foods = [];
+
+      function createFood(kind, x, z) {
+        const g = new THREE.Group();
+        const model = new THREE.Group();
+        g.add(model);
+        g.position.set(x, 0.28, z);
+        scene.add(g);
+
+        const info = FOOD_KINDS[kind];
+        const stemMat = mat(0x5b422d, 0.9);
+
+        if (kind === 'Rumput') {
+          ball(model, mat(0x52402b), 0, 0.04, 0, 0.34, 0.08, 0.34);
+          const g1 = mat(0x4a8f4c, 0.8);
+          const g2 = mat(0x63ab5c, 0.8);
+          for (let i = 0; i < 7; i++) {
+            const ang = (Math.PI * 2 * i) / 7;
+            const r = i === 0 ? 0.02 : 0.14;
+            const h = 0.72 + (i % 3) * 0.12;
+            const blade = mesh(new THREE.ConeGeometry(0.08, h, 4), i % 2 ? g1 : g2, model, Math.cos(ang) * r, h * 0.45, Math.sin(ang) * r);
+            blade.scale.set(0.45, 1, 1.3);
+            blade.rotation.z = -Math.cos(ang) * 0.32;
+            blade.rotation.x = Math.sin(ang) * 0.32;
+          }
+        } else if (kind === 'Daun') {
+          const stem = mesh(new THREE.CylinderGeometry(0.032, 0.045, 0.62, 6), stemMat, model, 0, 0.28, 0);
+          stem.rotation.z = 0.1;
+          const lf1 = mat(0x3a8251, 0.78);
+          const lf2 = mat(0x4d9960, 0.78);
+          [-0.65, 0, 0.65].forEach((a, idx) => {
+            const pivot = new THREE.Group();
+            pivot.position.set(0, 0.46, 0);
+            pivot.rotation.y = a;
+            pivot.rotation.z = idx === 1 ? -0.25 : 0.35;
+            model.add(pivot);
+            ball(pivot, idx === 1 ? lf2 : lf1, 0.3, 0.06, 0, 0.34, 0.045, 0.18);
+          });
+        } else if (kind === 'Lobak') {
+          const carrot = new THREE.Group();
+          carrot.position.set(0, 0.46, 0);
+          carrot.rotation.z = -0.68;
+          model.add(carrot);
+          const body = mesh(new THREE.ConeGeometry(0.24, 0.92, 10), mat(0xd96e26, 0.75), carrot, 0, -0.05, 0);
+          body.rotation.x = Math.PI;
+          const topMat = mat(0x3d8a4b, 0.8);
+          for (let i = 0; i < 3; i++) {
+            const ang = (Math.PI * 2 * i) / 3;
+            const leaf = mesh(new THREE.ConeGeometry(0.055, 0.38, 5), topMat, carrot, Math.cos(ang) * 0.06, 0.56, Math.sin(ang) * 0.06);
+            leaf.rotation.z = -Math.cos(ang) * 0.38;
+            leaf.rotation.x = Math.sin(ang) * 0.38;
+          }
+        } else if (kind === 'Daging') {
+          const meatG = new THREE.Group();
+          meatG.position.set(-0.08, 0.42, 0);
+          meatG.rotation.z = 0.22;
+          model.add(meatG);
+
+          ball(meatG, mat(0x9e3832, 0.72), -0.06, 0, 0, 0.42, 0.26, 0.28);
+          ball(meatG, mat(0xe8d9c8, 0.8), -0.1, 0.2, 0.08, 0.24, 0.07, 0.14);
+          const boneMat = mat(0xedeae0, 0.65);
+          const bone = mesh(new THREE.CylinderGeometry(0.065, 0.07, 0.52, 8), boneMat, meatG, 0.38, 0, 0);
+          bone.rotation.z = Math.PI / 2;
+          ball(meatG, boneMat, 0.63, 0.06, 0.03, 0.085, 0.085, 0.085);
+          ball(meatG, boneMat, 0.63, -0.06, -0.03, 0.085, 0.085, 0.085);
+        } else if (kind === 'Beri') {
+          const b1 = mat(0x8f2247, 0.6);
+          const b2 = mat(0x6e1f4f, 0.6);
+          [
+            [0, 0.3, 0],
+            [0.16, 0.22, 0.12],
+            [-0.16, 0.22, 0.1],
+            [0.12, 0.22, -0.14],
+            [-0.12, 0.24, -0.12]
+          ].forEach(([ox, oy, oz], idx) => {
+            ball(model, idx % 2 ? b1 : b2, ox, oy, oz, 0.16, 0.16, 0.16);
+          });
+          const lf = mat(0x3a8048, 0.8);
+          const l1 = ball(model, lf, 0.12, 0.48, 0, 0.17, 0.04, 0.09);
+          l1.rotation.z = 0.42;
+          const l2 = ball(model, lf, -0.12, 0.48, 0.04, 0.16, 0.04, 0.08);
+          l2.rotation.z = -0.38;
+        } else if (kind === 'Akar') {
+          const rootMat = mat(0x9c7b52, 0.92);
+          const rootDark = mat(0x7d603d, 0.92);
+          const main = mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.72, 8), rootMat, model, 0, 0.32, 0);
+          main.rotation.z = 0.88;
+          const br1 = mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.42, 7), rootDark, model, 0.18, 0.4, 0.12);
+          br1.rotation.z = -0.5; br1.rotation.x = 0.4;
+          const br2 = mesh(new THREE.CylinderGeometry(0.05, 0.09, 0.38, 7), rootMat, model, -0.2, 0.38, -0.1);
+          br2.rotation.z = 0.65; br2.rotation.x = -0.35;
+        } else if (kind === 'Biji') {
+          const stalkMat = mat(0xb59138, 0.85);
+          const grainMat = mat(0xdfb245, 0.75);
+          [-0.22, 0, 0.22].forEach((tilt, i) => {
+            const p = new THREE.Group();
+            p.position.set((i - 1) * 0.09, 0.06, (i % 2 ? 0.05 : -0.05));
+            p.rotation.z = tilt;
+            model.add(p);
+            mesh(new THREE.CylinderGeometry(0.025, 0.032, 0.74, 6), stalkMat, p, 0, 0.36, 0);
+            for (let k = 0; k < 4; k++) {
+              const side = k % 2 === 0 ? 1 : -1;
+              ball(p, grainMat, side * 0.075, 0.62 + k * 0.07, 0, 0.075, 0.11, 0.065);
+            }
+          });
+        }
+
+        model.scale.setScalar(1.3);
+
+        const el = document.createElement('div');
+        el.className = 'tag-3d food-label';
+        el.textContent = `${info.emoji} ${kind}`;
+        labelsLayer.appendChild(el);
+
+        foods.push({
+          kind, group: info.group, emoji: info.emoji,
+          g, model, el, homeX: x, homeZ: z,
+          available: true, respawn: 0
+        });
+      }
+
+      FOOD_SPAWNS.forEach(([kind, x, z]) => createFood(kind, x, z));
+
+      // --- 6. PEMAIN & PARTIKEL ---
+      const playerGroup = new THREE.Group();
+      playerGroup.position.set(0, 0, 2);
+      scene.add(playerGroup);
+      const shirtMat = mat(0xc96e4b), skinMat = mat(0xc48e68), hatMat = mat(0xd9b35b);
+      ball(playerGroup, shirtMat, 0, 0.9, 0, 0.29, 0.44, 0.22);
+      ball(playerGroup, skinMat, 0, 1.52, 0, 0.24, 0.27, 0.22);
+      ball(playerGroup, hatMat, 0, 1.78, 0, 0.31, 0.11, 0.28);
+
+      const pArms = [], pLegs = [];
+      for (const s of [-1, 1]) {
+        const arm = new THREE.Group(); arm.position.set(s * 0.36, 1.2, 0); playerGroup.add(arm);
+        ball(arm, shirtMat, 0, -0.2, 0, 0.1, 0.32, 0.1);
+        pArms.push({ pivot: arm, s });
+        const leg = new THREE.Group(); leg.position.set(s * 0.14, 0.66, 0); playerGroup.add(leg);
+        ball(leg, mat(0x3a4743), 0, -0.28, 0, 0.105, 0.35, 0.11);
+        pLegs.push({ pivot: leg, s });
+      }
+
+      const playerEl = document.createElement('div');
+      playerEl.className = 'tag-3d player-label';
+      playerEl.textContent = 'Penjelajah';
+      labelsLayer.appendChild(playerEl);
+
+      // Efek zarah 3D
+      const particles = [];
+      function spawnBurst(x, y, z, colorHex = 0xf2c96b, count = 14) {
+        const pGeo = new THREE.SphereGeometry(0.11, 6, 6);
+        const pMat = mat(colorHex, 0.5);
+        for (let i = 0; i < count; i++) {
+          const m = new THREE.Mesh(pGeo, pMat);
+          m.position.set(x, y, z);
+          scene.add(m);
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 2.2 + Math.random() * 3.2;
+          particles.push({
+            m,
+            vx: Math.cos(ang) * spd,
+            vy: 3.2 + Math.random() * 2.8,
+            vz: Math.sin(ang) * spd,
+            life: 0.65 + Math.random() * 0.3
+          });
+        }
+      }
+
+      // --- 7. STATE PERMAINAN ---
+      let difficulty = 'mudah';
+      let playerName = 'Penjelajah';
+      let started = false;
+      let paused = true;
+      let elapsed = 0;
+      let gameTime = 0;
+      let score = 0;
+      let quizAttempts = 0;
+      let quizCorrect = 0;
+      let carried = null;
+      let quizAnimal = null;
+      let activeFact = null;
+      const velocity = new THREE.Vector2();
+      let phase = 0, motion = 0;
+
+      const keys = new Set(), held = new Set();
+      const statusEl = document.getElementById('game-status');
+      const hintEl = document.getElementById('hint');
+      const setMessage = (txt) => {
+        statusEl.textContent = txt.replace(/<[^>]+>/g, '');
+        hintEl.innerHTML = '💡 ' + txt;
+      };
+
+      const distTo = (o) => Math.hypot(playerGroup.position.x - o.g.position.x, playerGroup.position.z - o.g.position.z);
+      function nearestFood() {
+        let best = null, d = 3.6;
+        if (carried) return null;
+        for (const f of foods) {
+          if (f.available) {
+            const cd = distTo(f);
+            if (cd < d) { best = f; d = cd; }
+          }
+        }
+        return best;
+      }
+      function nearestAnimal() {
+        let best = null, d = 4.1;
+        for (const a of animals) {
+          if (!a.done) {
+            const cd = distTo(a);
+            if (cd < d) { best = a; d = cd; }
+          }
+        }
+        return best;
+      }
+
+      function updateHUD() {
+        document.getElementById('score').textContent = `${score} / 9`;
+        document.getElementById('progress-fill').style.width = `${(score / 9) * 100}%`;
+        document.getElementById('inventory').textContent = carried ? `${carried.emoji} ${carried.kind}` : 'Tiada';
+        document.getElementById('timer').textContent = formatTime(gameTime);
+        for (const t of ['herb', 'carn', 'omni']) {
+          document.getElementById(`${t}-count`).textContent = `${animals.filter(a => a.done && a.c.type === t).length}/3`;
+        }
+        document.getElementById('pickup-btn').disabled = !started || paused || !nearestFood();
+        document.getElementById('feed-btn').disabled = !started || paused || !nearestAnimal();
+      }
+
+      function pickup() {
+        if (!started || paused) return;
+        const f = nearestFood();
+        if (!f) { setMessage('Dekati makanan untuk mengutipnya.'); return; }
+        f.available = false;
+        f.g.visible = false;
+        f.el.style.display = 'none';
+        f.respawn = elapsed + 16;
+        carried = f;
+        SFX.pickup();
+        spawnBurst(f.g.position.x, 0.8, f.g.position.z, 0xe8c468, 10);
+        setMessage(`Kamu mengutip <b>${f.kind}</b>. Bawa kepada haiwan yang sesuai!`);
+        updateHUD();
+      }
+
+      function feed() {
+        if (!started || paused) return;
+        const a = nearestAnimal();
+        if (!a) { setMessage('Dekati haiwan untuk memberinya makan.'); return; }
+        if (!carried) { setMessage(`Kutip makanan dahulu sebelum mendekati ${a.c.name}.`); return; }
+
+        const group = carried.group;
+        const type = a.c.type;
+        if ((type === 'herb' && group !== 'plant') || (type === 'carn' && group !== 'meat')) {
+          SFX.wrong();
+          setMessage(`${a.c.name} tidak makan ${carried.kind}. Cuba cari makanan lain!`);
+          return;
+        }
+        if (type === 'omni' && a.fedGroups.has(group)) {
+          setMessage(`${a.c.name} sudah makan ${group === 'plant' ? 'tumbuhan' : 'daging'}. Cari satu jenis lagi!`);
+          return;
+        }
+
+        const givenKind = carried.kind;
+        a.fedGroups.add(group);
+        carried = null;
+        SFX.feed();
+        spawnBurst(a.g.position.x, 1.4, a.g.position.z, 0x86c77c, 12);
+        updateHUD();
+
+        if (type === 'omni' && a.fedGroups.size < 2) {
+          setMessage(`${a.c.name} sudah menerima ${givenKind}. Sekarang berikan ${group === 'plant' ? 'daging' : 'tumbuhan'}!`);
+          activeFact = null;
+          return;
+        }
+
+        quizAnimal = a;
+        paused = true;
+        keys.clear(); held.clear();
+        document.getElementById('quiz-title').textContent = `Apakah diet ${a.c.name}?`;
+        document.getElementById('quiz-description').textContent = type === 'omni'
+          ? `${a.c.name} telah menerima kedua-dua tumbuhan dan daging. Pilih kategori yang tepat.`
+          : `Makanan yang sesuai telah diberikan kepada ${a.c.name}. Pilih kategori pemakanannya.`;
+        document.getElementById('quiz-feedback').textContent = '';
+
+        const choicesEl = document.getElementById('quiz-choices');
+        choicesEl.replaceChildren();
+        ['herb', 'carn', 'omni'].forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = TYPE_NAMES[t];
+          btn.addEventListener('click', () => answerQuiz(t));
+          choicesEl.appendChild(btn);
+        });
+        document.getElementById('quiz-modal').classList.add('open');
+        updateHUD();
+      }
+
+      function answerQuiz(choice) {
+        if (!quizAnimal) return;
+        quizAttempts++;
+        const fb = document.getElementById('quiz-feedback');
+        if (choice !== quizAnimal.c.type) {
+          SFX.wrong();
+          fb.style.color = '#a84e43';
+          fb.textContent = `Belum tepat. Cuba fikirkan apa lagi yang dimakan oleh ${quizAnimal.c.name}.`;
+          return;
+        }
+        quizCorrect++;
+        SFX.correct();
+        quizAnimal.done = true;
+        quizAnimal.el.classList.add('done');
+        quizAnimal.el.textContent = `✓ ${quizAnimal.c.name}`;
+        spawnBurst(quizAnimal.g.position.x, 1.8, quizAnimal.g.position.z, 0xf2c96b, 20);
+        score++;
+
+        if (score > records.bestScore) {
+          records.bestScore = score;
+          saveRecords(records);
+          renderBestRecords();
+        }
+
+        fb.style.color = '#245d41';
+        fb.textContent = `Betul! ${quizAnimal.c.name} ialah ${TYPE_NAMES[choice]}. 🎉`;
+        quizAnimal = null;
+        document.querySelectorAll('#quiz-choices button').forEach(b => b.disabled = true);
+        updateHUD();
+
+        if (score >= 9) {
+          setTimeout(() => {
+            document.getElementById('quiz-modal').classList.remove('open');
+            showVictory();
+          }, 800);
+        }
+      }
+
+      function showVictory() {
+        paused = true;
+        SFX.win();
+        const acc = quizAttempts > 0 ? Math.round((quizCorrect / quizAttempts) * 100) : 100;
+        const rank = acc === 100 ? 'Pakar Rimba' : acc >= 75 ? 'Penjelajah Hebat' : 'Perintis Alam';
+        document.getElementById('v-score').textContent = '9 / 9';
+        document.getElementById('v-time').textContent = formatTime(gameTime);
+        document.getElementById('v-acc').textContent = `${acc}%`;
+        document.getElementById('v-rank').textContent = rank;
+
+        if (records.bestTime === null || gameTime < records.bestTime) {
+          records.bestTime = Math.floor(gameTime);
+        }
+        records.bestScore = 9;
+        saveRecords(records);
+        renderBestRecords();
+
+        document.getElementById('victory-modal').classList.add('open');
+      }
+
+      function resetGame(keepModalClosed = true) {
+        playerGroup.position.set(0, 0, 2);
+        playerGroup.rotation.y = 0;
+        velocity.set(0, 0);
+        carried = null;
+        quizAnimal = null;
+        activeFact = null;
+        score = 0;
+        gameTime = 0;
+        quizAttempts = 0;
+        quizCorrect = 0;
+        animals.forEach(a => {
+          a.done = false;
+          a.fedGroups.clear();
+          a.el.classList.remove('done');
+          a.el.textContent = a.c.name;
+        });
+        foods.forEach(f => {
+          f.available = true;
+          f.g.visible = true;
+          f.respawn = 0;
+        });
+        document.getElementById('fact-title').textContent = 'Fakta alam menanti!';
+        document.getElementById('fact-text').textContent = 'Dekati mana-mana haiwan untuk membaca fakta pemakanannya.';
+        document.getElementById('fact-tag').textContent = 'Teroka lembah →';
+        if (keepModalClosed) {
+          document.getElementById('victory-modal').classList.remove('open');
+          paused = false;
+        }
+        setMessage('Misi dimulakan semula. Cari makanan pertama kamu!');
+        updateHUD();
+      }
+
+      // --- 8. MINIMAP 2D MASA NYATA ---
+      function drawMinimap() {
+        const w = minimapCanvas.width, h = minimapCanvas.height;
+        mmCtx.clearRect(0, 0, w, h);
+        mmCtx.fillStyle = '#6f9468';
+        mmCtx.fillRect(0, 0, w, h);
+
+        const toMM = (wx, wz) => [
+          ((wx + WORLD_LIMIT) / (WORLD_LIMIT * 2)) * w,
+          ((wz + WORLD_LIMIT) / (WORLD_LIMIT * 2)) * h
+        ];
+
+        const [lx, ly] = toMM(17, -14);
+        mmCtx.fillStyle = '#5d9699';
+        mmCtx.beginPath();
+        mmCtx.ellipse(lx, ly, 11, 7, 0, 0, Math.PI * 2);
+        mmCtx.fill();
+
+        mmCtx.fillStyle = '#f0d067';
+        for (const f of foods) {
+          if (!f.available) continue;
+          const [fx, fy] = toMM(f.g.position.x, f.g.position.z);
+          mmCtx.fillRect(fx - 1.5, fy - 1.5, 3, 3);
+        }
+
+        for (const a of animals) {
+          const [ax, ay] = toMM(a.g.position.x, a.g.position.z);
+          mmCtx.fillStyle = a.done ? '#d4e8ce' : (a.c.type === 'herb' ? '#49b85e' : a.c.type === 'carn' ? '#d45a4f' : '#9b6bc7');
+          mmCtx.beginPath();
+          mmCtx.arc(ax, ay, a.done ? 2.8 : 3.6, 0, Math.PI * 2);
+          mmCtx.fill();
+        }
+
+        const [px, py] = toMM(playerGroup.position.x, playerGroup.position.z);
+        mmCtx.fillStyle = '#ffffff';
+        mmCtx.strokeStyle = '#1c3126';
+        mmCtx.lineWidth = 1.5;
+        mmCtx.beginPath();
+        mmCtx.arc(px, py, 4, 0, Math.PI * 2);
+        mmCtx.fill();
+        mmCtx.stroke();
+      }
+
+      // --- 9. EVENT LISTENERS ---
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          difficulty = btn.dataset.diff;
+        });
+      });
+
+      document.getElementById('start-btn').addEventListener('click', () => {
+        ensureAudio();
+        const val = document.getElementById('player-name').value.trim();
+        playerName = val || 'Faizul';
+        playerEl.textContent = playerName;
+        document.getElementById('hud-name').textContent = playerName;
+        document.getElementById('mode-pill').textContent = difficulty === 'mudah' ? '🧭 Mod Mudah' : '🔥 Mod Cabaran';
+        document.getElementById('start-modal').classList.remove('open');
+        started = true;
+        paused = false;
+        setMessage(`Selamat datang, ${playerName}! Kutip makanan pertama kamu.`);
+        updateHUD();
+      });
+      document.getElementById('player-name').addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('start-btn').click();
+      });
+
+      document.getElementById('sound-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-btn').innerHTML = soundEnabled ? '<i data-lucide="volume-2"></i>' : '<i data-lucide="volume-x"></i>';
+        lucide.createIcons();
+      });
+
+      document.getElementById('pickup-btn').addEventListener('click', pickup);
+      document.getElementById('feed-btn').addEventListener('click', feed);
+      document.getElementById('pause-btn').addEventListener('click', () => {
+        if (!started || document.getElementById('quiz-modal').classList.contains('open')) return;
+        paused = !paused;
+        document.getElementById('pause-btn').innerHTML = paused
+          ? '<i data-lucide="play"></i><span>Sambung</span>'
+          : '<i data-lucide="pause"></i><span>Jeda</span>';
+        lucide.createIcons();
+        setMessage(paused ? 'Permainan dijeda.' : 'Teruskan menjelajah!');
+        updateHUD();
+      });
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        if (!started) return;
+        resetGame(true);
+      });
+      document.getElementById('play-again-btn').addEventListener('click', () => resetGame(true));
+
+      const helpModal = document.getElementById('help-modal');
+      let wasPaused = true;
+      const openHelp = () => { wasPaused = paused; paused = true; keys.clear(); held.clear(); helpModal.classList.add('open'); };
+      const closeHelp = () => { helpModal.classList.remove('open'); paused = !started || wasPaused; updateHUD(); };
+      document.getElementById('help-btn').addEventListener('click', openHelp);
+      document.getElementById('help-top').addEventListener('click', openHelp);
+      document.getElementById('close-help').addEventListener('click', closeHelp);
+
+      document.getElementById('close-quiz').addEventListener('click', () => {
+        document.getElementById('quiz-modal').classList.remove('open');
+        quizAnimal = null;
+        if (score < 9) paused = false;
+        updateHUD();
+      });
+
+      const keyMap = { arrowup: 'w', arrowdown: 's', arrowleft: 'a', arrowright: 'd' };
+      window.addEventListener('keydown', e => {
+        if (isEditable(document.activeElement) || document.querySelector('.overlay.open')) return;
+        const k = e.key.toLowerCase();
+        if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'e', 'f'].includes(k)) {
+          e.preventDefault();
+          if (k === 'e') pickup();
+          else if (k === 'f') feed();
+          else keys.add(keyMap[k] || k);
+        }
+      });
+      window.addEventListener('keyup', e => {
+        const k = e.key.toLowerCase();
+        keys.delete(keyMap[k] || k);
+      });
+      window.addEventListener('blur', () => { keys.clear(); held.clear(); });
+
+      document.querySelectorAll('[data-dir]').forEach(btn => {
+        const dir = btn.dataset.dir;
+        btn.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          btn.setPointerCapture(e.pointerId);
+          held.add(dir);
+          btn.classList.add('pressed');
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => {
+          btn.addEventListener(ev, () => { held.delete(dir); btn.classList.remove('pressed'); });
+        });
+      });
+
+      function resize() {
+        const w = viewport.clientWidth, h = viewport.clientHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      new ResizeObserver(resize).observe(viewport);
+      resize();
+
+      // --- 10. GELUNG ANIMASI UTAMA ---
+      const projected = new THREE.Vector3();
+      const smooth = (rate, dt) => 1 - Math.exp(-rate * dt);
+      const turnTowards = (cur, tgt, amt) => cur + Math.atan2(Math.sin(tgt - cur), Math.cos(tgt - cur)) * amt;
+
+      function placeLabel(obj, el, height, hidden = false) {
+        projected.set(obj.position.x, height, obj.position.z).project(camera);
+        const x = (projected.x * 0.5 + 0.5) * viewport.clientWidth;
+        const y = (-projected.y * 0.5 + 0.5) * viewport.clientHeight;
+        const offscreen = hidden || projected.z >= 1 || x < 12 || x > viewport.clientWidth - 12 || y < 18 || y > viewport.clientHeight - 12;
+        el.style.display = offscreen ? 'none' : 'block';
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+      }
+
+      let last = performance.now();
+      function frame(now) {
+        requestAnimationFrame(frame);
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+
+        if (!paused && started) {
+          elapsed += dt;
+          gameTime += dt;
+
+          const pressed = k => keys.has(k) || held.has(k);
+          const dx = (pressed('d') ? 1 : 0) - (pressed('a') ? 1 : 0);
+          const dz = (pressed('s') ? 1 : 0) - (pressed('w') ? 1 : 0);
+          const len = Math.hypot(dx, dz) || 1;
+          velocity.x = THREE.MathUtils.lerp(velocity.x, (dx / len) * 9, smooth(8, dt));
+          velocity.y = THREE.MathUtils.lerp(velocity.y, (dz / len) * 9, smooth(8, dt));
+
+          const nx = THREE.MathUtils.clamp(playerGroup.position.x + velocity.x * dt, -WORLD_LIMIT, WORLD_LIMIT);
+          const nz = THREE.MathUtils.clamp(playerGroup.position.z + velocity.y * dt, -WORLD_LIMIT, WORLD_LIMIT);
+          if (!inLake(nx, nz)) {
+            playerGroup.position.x = nx;
+            playerGroup.position.z = nz;
+          } else {
+            velocity.multiplyScalar(0.4);
+          }
+
+          const spd = velocity.length();
+          motion = THREE.MathUtils.lerp(motion, Math.min(spd / 9, 1), smooth(9, dt));
+          if (spd > 0.15) {
+            playerGroup.rotation.y = turnTowards(playerGroup.rotation.y, Math.atan2(velocity.x, velocity.y), smooth(10, dt));
+          }
+          phase += dt * (8 + spd * 0.9) * Math.max(motion, 0.05);
+          const step = Math.sin(phase);
+          playerGroup.position.y = Math.abs(step) * 0.06 * motion;
+          pLegs.forEach(l => l.pivot.rotation.z = step * l.s * 0.55 * motion);
+          pArms.forEach(a => a.pivot.rotation.z = -step * a.s * 0.42 * motion);
+
+          animals.forEach(a => {
+            const t = elapsed * a.speed + a.phase;
+            const tx = a.home.x + Math.sin(t) * 2.1;
+            const tz = a.home.y + Math.cos(t * 1.15) * 2.1;
+            const ox = a.g.position.x, oz = a.g.position.z;
+            if (!inLake(tx, tz)) {
+              a.g.position.x = THREE.MathUtils.lerp(ox, tx, smooth(1.5, dt));
+              a.g.position.z = THREE.MathUtils.lerp(oz, tz, smooth(1.5, dt));
+            }
+            const vx = a.g.position.x - ox, vz = a.g.position.z - oz;
+            if (Math.hypot(vx, vz) > 0.0002) {
+              a.g.rotation.y = turnTowards(a.g.rotation.y, Math.atan2(vx, vz), smooth(4, dt));
+            }
+            const ast = Math.sin(elapsed * 4.5 + a.phase);
+            a.g.position.y = a.c.kind === 'rabbit' ? Math.max(0, ast) * 0.18 : Math.abs(ast) * 0.02;
+            a.legs.forEach(l => l.pivot.rotation.z = ast * l.s * l.f * 0.28);
+          });
+
+          foods.forEach((f, idx) => {
+            if (!f.available && elapsed >= f.respawn) {
+              f.available = true;
+              f.g.visible = true;
+            }
+            if (f.available) {
+              f.g.position.y = 0.28 + Math.sin(elapsed * 2.2 + idx) * 0.09;
+              f.model.rotation.y += dt * 0.85;
+            }
+          });
+
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.life -= dt;
+            if (p.life <= 0) {
+              scene.remove(p.m);
+              particles.splice(i, 1);
+              continue;
+            }
+            p.vy -= 9.5 * dt;
+            p.m.position.x += p.vx * dt;
+            p.m.position.y += p.vy * dt;
+            p.m.position.z += p.vz * dt;
+            p.m.scale.setScalar(Math.max(0.01, p.life));
+          }
+
+          const lead = playerGroup.position;
+          camera.position.lerp(new THREE.Vector3(lead.x, 25, lead.z + 28), smooth(2.5, dt));
+          camera.lookAt(lead.x, 0, lead.z);
+
+          const nearby = nearestAnimal();
+          if (nearby && activeFact !== nearby) {
+            activeFact = nearby;
+            document.getElementById('fact-title').textContent = nearby.c.name;
+            document.getElementById('fact-text').textContent = difficulty === 'mudah'
+              ? `${nearby.c.fact} (${nearby.c.type === 'omni' ? 'Perlu tumbuhan & daging' : nearby.c.type === 'carn' ? 'Perlu daging' : 'Perlu tumbuhan'})`
+              : `Haiwan ditemui di lembah! Perhatikan ciri fizikal dan teka dietnya.`;
+            document.getElementById('fact-tag').textContent = nearby.done
+              ? '✓ Markah diperoleh'
+              : nearby.c.type === 'omni'
+                ? `Diberi: ${nearby.fedGroups.has('plant') ? '🌱' : '○'} ${nearby.fedGroups.has('meat') ? '🍖' : '○'}`
+                : 'Sedia diberi makan';
+          }
+
+          updateHUD();
+        } else {
+          foods.forEach((f, idx) => {
+            f.model.rotation.y += dt * 0.5;
+            f.g.position.y = 0.28 + Math.sin(now * 0.002 + idx) * 0.06;
+          });
+          camera.lookAt(playerGroup.position.x, 0, playerGroup.position.z);
+        }
+
+        renderer.render(scene, camera);
+        drawMinimap();
+
+        animals.forEach(a => placeLabel(a.g, a.el, a.c.kind === 'giraffe' ? 3.9 : 2.35));
+        foods.forEach(f => placeLabel(f.g, f.el, 1.55, !f.available));
+        placeLabel(playerGroup, playerEl, 2.35);
+      }
+
+      lucide.createIcons();
+      requestAnimationFrame(frame);
+      document.getElementById('player-name').focus();
+    })();
+  </script>
+</body>
+</html>
